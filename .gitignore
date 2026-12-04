@@ -1,0 +1,8 @@
+# Configurações locais do Claude Code (não partilhar)
+.claude/settings.local.json
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp

@@ -1,0 +1,439 @@
+/* ============================================================
+   Bellagio — clone (HTML/CSS/JS)
+   As fotos são representadas por quadrados azuis (.ph) para
+   serem substituídas depois.
+============================================================ */
+
+/* ---------- Dados dos produtos ----------
+   Fonte única para o card (index) e para a página de produto (produto.html?modelo=<id>).
+   Cada cor tem: a FOTO DE FRENTE (front, usada no card) e a galeria (photos, usada na página).
+   Sem photos, a página usa só a foto de frente.                                        */
+const PRODUCTS = {
+  oculos: [
+    {
+      id: 'st-marseille',
+      name: 'Óculos de Sol ST Marseille', vendor: 'Bellagio',
+      price: 89.90, old: 189.90, rating: 4.7, badge: 'Últimas unidades',
+      colors: [
+        { name: 'Azul',     hex: '#2f6bff', front: 'assets/produto/st-marseille-01.webp',
+          photos: ['assets/produto/st-marseille-01.webp','assets/produto/st-marseille-09.webp','assets/produto/st-marseille-10.webp','assets/produto/st-marseille-11.webp'] },
+        { name: 'Preto',    hex: '#1c1c1c', front: 'assets/produto/st-versailles-01.webp',
+          photos: ['assets/produto/st-versailles-01.webp','assets/produto/st-versailles-08.webp','assets/produto/st-versailles-09.webp','assets/produto/st-versailles-10.webp'] },
+        { name: 'Vermelho', hex: '#d62828', front: 'assets/produto/vermelho-01.webp',
+          photos: ['assets/produto/vermelho-01.webp','assets/produto/vermelho-02.webp','assets/produto/vermelho-03.webp'] },
+        { name: 'Amarelo',  hex: '#f6dc52', front: 'assets/produto/st-nantes-01.webp',
+          photos: ['assets/produto/st-nantes-01.webp','assets/produto/st-nantes-09.webp','assets/produto/st-nantes-10.webp','assets/produto/st-nantes-11.webp'] },
+      ],
+      specs: [
+        { l: 'Formato', v: 'Redonda' },
+        { l: 'Material', v: 'Polipropileno' },
+        { l: 'Cor da haste', v: 'Preto' },
+        { l: 'Dobradiça a dobradiça', v: '135 mm' },
+        { l: 'Altura da lente', v: '38 mm' },
+        { l: 'Largura da ponte', v: '43,20 mm' },
+        { l: 'Comprimento da haste', v: '140 mm' },
+        { l: 'Proteção', v: 'UV400' },
+      ],
+      description: 'Óculos de sol de armação redonda em polipropileno, com proteção UV400 e hastes na cor preta. Escolha a cor da lente. Acompanha case e flanela de microfibra.',
+      box: ['Case em couro sintético personalizado, com acabamento em relevo e logo da marca', 'Flanela de microfibra para limpeza'],
+    },
+    {
+      id: 'mistral',
+      name: 'Óculos de Sol Mistral', vendor: 'Bellagio',
+      price: 89.90, old: 299.99, rating: 5.0, badge: 'Últimas unidades',
+      soldOut: true,   // esgotado — desativa a compra no card e na página
+      // Variante da página: armação leopardo + lente azul (preto a chegar).
+      colors: [
+        { name: 'Azul', hex: '#2f6bff', front: 'assets/produto/mistral-01.webp' },
+      ],
+      specs: [
+        { l: 'Formato', v: 'Quadrado arredondado' },
+        { l: 'Material', v: 'Polipropileno/Metal' },
+        { l: 'Armação', v: 'Leopardo' },
+        { l: 'Dobradiça a dobradiça', v: '140 mm' },
+        { l: 'Altura da lente', v: '38 mm' },
+        { l: 'Largura da ponte', v: '45,20 mm' },
+        { l: 'Comprimento da haste', v: '142 mm' },
+        { l: 'Proteção', v: 'UVA e UV400' },
+      ],
+      description: 'Óculos de sol de armação quadrada arredondada, em polipropileno e metal, com proteção UVA e UV400. Armação na estampa leopardo. Acompanha case personalizada e paninho de microfibra.',
+      box: ['Case em couro sintético personalizado, com acabamento em relevo e logo da marca', 'Paninho de microfibra para limpeza'],
+    },
+    {
+      id: 'st-lyon',
+      name: 'Óculos de Sol ST Lyon', vendor: 'Bellagio',
+      price: 89.90, old: 299.99, badge: 'Últimas unidades',
+      soldOut: true,   // esgotado — desativa a compra no card e na página
+      colors: [
+        { name: 'Verde Escura', hex: '#234d36', front: 'assets/produto/st-lyon-01.webp' },
+      ],
+      specs: [
+        { l: 'Formato', v: 'Redonda' },
+        { l: 'Material', v: 'Polipropileno' },
+        { l: 'Armação', v: 'Leopardo' },
+        { l: 'Cor da haste', v: 'Leopardo' },
+        { l: 'Dobradiça a dobradiça', v: '135 mm' },
+        { l: 'Altura da lente', v: '38 mm' },
+        { l: 'Largura da ponte', v: '43,20 mm' },
+        { l: 'Comprimento da haste', v: '140 mm' },
+        { l: 'Proteção', v: 'UV400' },
+      ],
+      description: 'Óculos de sol de armação redonda em polipropileno, com proteção UV400. Armação e hastes na estampa leopardo. Acompanha case personalizada e paninho de microfibra.',
+      box: ['Case em couro sintético personalizado, com acabamento em relevo e logo da marca', 'Paninho de microfibra para limpeza'],
+    },
+  ],
+};
+
+/* Procura um produto pelo id (usado pela página de produto). */
+function findProduct(id) {
+  for (const list of Object.values(PRODUCTS)) {
+    const hit = list.find((p) => p.id === id);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/* ---------- Helpers ---------- */
+const BRL = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
+const stars = (r) => {
+  const full = Math.round(r);
+  return '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full);
+};
+
+/* ---------- Monta um card de produto ---------- */
+function productCard(p) {
+  const el = document.createElement('article');
+  el.className = p.soldOut ? 'card card--sold' : 'card';
+
+  const rating = p.rating
+    ? `<div class="card__rating"><span class="stars">${stars(p.rating)}</span> ${p.rating.toFixed(1)}</div>`
+    : '';
+  const badge = p.soldOut
+    ? `<span class="card__badge card__badge--sold">Esgotado</span>`
+    : (p.badge ? `<span class="card__badge">${p.badge}</span>` : '');
+  const old = p.old ? `<span class="card__old">${BRL(p.old)}</span>` : '';
+  const installment = (p.price / 2);
+  const link = p.id ? 'produto.html?modelo=' + p.id : 'produto.html';   // página própria de cada modelo
+
+  // Mídia: com cores, mostra a FRENTE do óculos e deixa trocar a cor;
+  // sem cores, mantém o placeholder azul.
+  let media;
+  if (p.colors && p.colors.length) {
+    const dots = p.colors
+      .map((c, i) => `<span class="${i === 0 ? 'on' : ''}" style="--sw:${c.hex}" title="Lente ${c.name}"></span>`)
+      .join('');
+    media = `
+      <a class="card__media" href="${link}" aria-label="${p.name}">
+        ${badge}
+        <img class="card__img" src="${p.colors[0].front}" alt="${p.name} — frente, lente ${p.colors[0].name}" loading="lazy">
+        <div class="card__dots card__dots--colors">${dots}</div>
+      </a>`;
+  } else {
+    media = `
+      <a class="card__media" href="${link}" aria-label="${p.name}">
+        ${badge}
+        <div class="ph" data-ph="Foto produto · 600×800"></div>
+      </a>`;
+  }
+
+  el.innerHTML = `
+    ${media}
+    <h3 class="card__name"><a href="${link}">${p.name}</a></h3>
+    ${rating}
+    <span class="card__pricelabel">Preço promocional</span>
+    <div class="card__prices">${old}<span class="card__price">${BRL(p.price)}</span></div>
+    <div class="card__installments">2x ${BRL(installment)} sem juros</div>
+    <button class="btn btn--dark card__btn"${p.soldOut ? ' disabled' : ''}>${p.soldOut ? 'Esgotado' : (p.badge ? 'Adicionar ao carrinho' : 'Escolher opções')}</button>
+  `;
+
+  el.querySelector('.card__btn').addEventListener('click', () => {
+    if (p.soldOut) return;
+    if (p.badge) addToCart(p, el.querySelector('.card__img')?.src || null);
+    else window.location.href = link;
+  });
+
+  // Troca a cor da FRENTE do óculos ao passar (desktop) ou arrastar (mobile)
+  if (p.colors && p.colors.length) {
+    const media = el.querySelector('.card__media');
+    const img = el.querySelector('.card__img');
+    const dots = [...el.querySelectorAll('.card__dots span')];
+    let idx = 0;
+
+    const show = (i) => {
+      i = Math.max(0, Math.min(p.colors.length - 1, i));
+      if (i === idx) return;
+      idx = i;
+      const c = p.colors[i];
+      img.src = c.front;
+      img.alt = `${p.name} — frente, lente ${c.name}`;
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    };
+    // mapeia a posição horizontal (0→largura) para a cor correspondente
+    const scrub = (clientX) => {
+      const r = media.getBoundingClientRect();
+      show(Math.floor(((clientX - r.left) / r.width) * p.colors.length));
+    };
+
+    // Desktop: o cursor varre as cores; ao sair, volta para a principal
+    media.addEventListener('mousemove', (e) => scrub(e.clientX));
+    media.addEventListener('mouseleave', () => show(0));
+
+    // Clicar num ponto escolhe a cor, sem abrir a página do produto
+    dots.forEach((d, i) => {
+      d.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); show(i); });
+    });
+
+    // Mobile: arrastar para o lado troca a cor; o toque simples ainda abre o produto
+    let x0 = null, y0 = null, moved = false;
+    media.addEventListener('touchstart', (e) => {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; moved = false;
+    }, { passive: true });
+    media.addEventListener('touchmove', (e) => {
+      if (x0 === null) return;
+      const dx = e.touches[0].clientX - x0;
+      const dy = e.touches[0].clientY - y0;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+        moved = true;
+        scrub(e.touches[0].clientX);
+      }
+    }, { passive: true });
+    media.addEventListener('click', (e) => { if (moved) e.preventDefault(); });
+  }
+
+  return el;
+}
+
+/* ---------- Renderiza todas as grades ---------- */
+Object.entries(PRODUCTS).forEach(([key, list]) => {
+  const grid = document.getElementById('grid-' + key);
+  if (grid) list.forEach((p) => grid.appendChild(productCard(p)));
+});
+
+/* ---------- Carrinho (persistido no navegador) ---------- */
+const CART_KEY = 'bellagio_cart';
+const loadCart = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } };
+const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} };
+const cart = loadCart();   // sobrevive à troca de página e ao refresh
+const cartItemsEl = document.getElementById('cartItems');
+const cartCountEl = document.getElementById('cartCount');
+const cartTotalEl = document.getElementById('cartTotal');
+
+function addToCart(p, img) {
+  const found = cart.find((i) => i.name === p.name);
+  if (found) found.qty += 1;
+  else cart.push({ name: p.name, price: p.price, qty: 1, img: img || null });
+  saveCart();
+  renderCart();
+  openDrawer('cartDrawer');
+}
+
+function removeFromCart(name) {
+  const i = cart.findIndex((x) => x.name === name);
+  if (i > -1) cart.splice(i, 1);
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+  cartCountEl.textContent = count;
+  cartTotalEl.textContent = BRL(total);
+
+  if (!cart.length) {
+    cartItemsEl.innerHTML = '<p class="cart-empty">Seu carrinho está vazio</p>';
+    return;
+  }
+  cartItemsEl.innerHTML = '';
+  cart.forEach((i) => {
+    const line = document.createElement('div');
+    line.className = 'cart-line';
+    const media = i.img
+      ? `<img class="cart-line__img" src="${i.img}" alt="${i.name}">`
+      : '<div class="ph" data-ph="Foto"></div>';
+    line.innerHTML = `
+      ${media}
+      <div class="cart-line__info">
+        <span class="cart-line__name">${i.name}</span>
+        <span class="cart-line__price">${i.qty} × ${BRL(i.price)}</span>
+        <button class="cart-line__remove">Remover</button>
+      </div>`;
+    line.querySelector('.cart-line__remove').addEventListener('click', () => removeFromCart(i.name));
+    cartItemsEl.appendChild(line);
+  });
+}
+
+/* ---------- Drawers (menu + carrinho) ---------- */
+function openDrawer(id) {
+  const d = document.getElementById(id);
+  d.classList.add('open');
+  d.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer(id) {
+  const d = document.getElementById(id);
+  d.classList.remove('open');
+  d.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('cartBtn').addEventListener('click', () => openDrawer('cartDrawer'));
+document.querySelectorAll('[data-close-cart]').forEach((b) => b.addEventListener('click', () => closeDrawer('cartDrawer')));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeDrawer('cartDrawer');
+    closeSearch();
+    if (window.closeCheckout) window.closeCheckout();
+  }
+});
+
+/* ---------- Busca ---------- */
+const searchBar = document.getElementById('searchBar');
+function closeSearch() {
+  searchBar.classList.remove('open');
+  searchBar.setAttribute('aria-hidden', 'true');
+}
+document.getElementById('searchBtn').addEventListener('click', () => {
+  searchBar.classList.add('open');
+  searchBar.setAttribute('aria-hidden', 'false');
+  searchBar.querySelector('input').focus();
+});
+document.getElementById('searchClose').addEventListener('click', closeSearch);
+
+/* ---------- Checkout (pop-up) ---------- */
+const CUPOM = {
+  desconto: 10, // cada cupom dá -R$10
+  codigos: [
+    'VILELA10', 'THIAGO10', 'DGK10', 'BICALHO10', 'BONFIOLI10', 'BELA10', 'VICTOR10',
+    'PORFIRIO10', 'MAR10', 'JHONATAN10', 'KIM10', 'SAMUEL10', 'MARCELA10', 'PEDRO10',
+  ],
+};
+let cupomAplicado = false;
+let cupomCodigo = '';
+const WHATSAPP = '5531989605556'; // 55 (Brasil) + 31 + número
+
+const checkoutModal = document.getElementById('checkoutModal');
+if (checkoutModal) {
+  const coSummary = document.getElementById('checkoutSummary');
+  const coSubtotal = document.getElementById('checkoutSubtotal');
+  const coDiscountRow = document.getElementById('checkoutDiscountRow');
+  const coDiscount = document.getElementById('checkoutDiscount');
+  const coTotal = document.getElementById('checkoutTotal');
+  const couponInput = document.getElementById('couponInput');
+  const couponMsg = document.getElementById('couponMsg');
+  const checkoutForm = document.getElementById('checkoutForm');
+  const checkoutDone = document.getElementById('checkoutDone');
+
+  const subtotal = () => cart.reduce((s, i) => s + i.qty * i.price, 0);
+
+  function renderCheckoutSummary() {
+    if (!cart.length) {
+      coSummary.innerHTML = '<p class="checkout__empty">Seu carrinho está vazio.</p>';
+    } else {
+      coSummary.innerHTML = cart.map((i) =>
+        `<div class="checkout__line"><span>${i.qty}× ${i.name}</span><span>${BRL(i.qty * i.price)}</span></div>`
+      ).join('');
+    }
+    updateCheckoutTotal();
+  }
+
+  function updateCheckoutTotal() {
+    const sub = subtotal();
+    const desc = cupomAplicado ? Math.min(CUPOM.desconto, sub) : 0;
+    coSubtotal.textContent = BRL(sub);
+    coDiscountRow.style.display = cupomAplicado ? '' : 'none';   // .checkout__row tem display:flex → [hidden] não funciona
+    coDiscount.textContent = '- ' + BRL(desc);
+    coTotal.textContent = BRL(Math.max(0, sub - desc));
+  }
+
+  function openCheckout() {
+    cupomAplicado = false;
+    cupomCodigo = '';
+    couponInput.value = '';
+    couponMsg.hidden = true;
+    checkoutDone.hidden = true;
+    checkoutForm.style.display = '';   // .checkout__form tem display:flex → usar style.display
+    renderCheckoutSummary();
+    checkoutModal.classList.add('open');
+    checkoutModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCheckout() {
+    checkoutModal.classList.remove('open');
+    checkoutModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  window.closeCheckout = closeCheckout;
+
+  document.getElementById('checkoutBtn').addEventListener('click', () => {
+    if (!cart.length) return;
+    closeDrawer('cartDrawer');
+    openCheckout();
+  });
+  document.querySelectorAll('[data-close-checkout]').forEach((b) =>
+    b.addEventListener('click', closeCheckout)
+  );
+
+  document.getElementById('couponBtn').addEventListener('click', () => {
+    const code = couponInput.value.trim().toUpperCase();
+    if (CUPOM.codigos.includes(code)) {
+      cupomAplicado = true;
+      cupomCodigo = code;
+      couponMsg.textContent = 'Cupom aplicado: -' + BRL(CUPOM.desconto);
+      couponMsg.className = 'checkout__coupon-msg is-ok';
+    } else {
+      cupomAplicado = false;
+      cupomCodigo = '';
+      couponMsg.textContent = 'Cupom inválido.';
+      couponMsg.className = 'checkout__coupon-msg is-err';
+    }
+    couponMsg.hidden = false;
+    updateCheckoutTotal();
+  });
+
+  checkoutForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nome = document.getElementById('coNome').value.trim();
+    const endereco = document.getElementById('coEndereco').value.trim();
+    const bairro = document.getElementById('coBairro').value.trim();
+    const email = document.getElementById('coEmail').value.trim();
+    const tel = document.getElementById('coTel').value.trim();
+
+    const sub = subtotal();
+    const desc = cupomAplicado ? Math.min(CUPOM.desconto, sub) : 0;
+    const total = Math.max(0, sub - desc);
+
+    const linhas = ['*NOVO PEDIDO — BELLAGIO*', '', '*Itens:*'];
+    cart.forEach((i) => linhas.push(`• ${i.qty}x ${i.name} — ${BRL(i.qty * i.price)}`));
+    linhas.push('');
+    linhas.push(`*Subtotal:* ${BRL(sub)}`);
+    if (cupomAplicado) linhas.push(`*Cupom:* ${cupomCodigo} (-${BRL(desc)})`);
+    linhas.push(`*Total a pagar:* ${BRL(total)}`);
+    linhas.push('', '*Dados do cliente:*');
+    linhas.push(`Nome: ${nome}`);
+    linhas.push(`Telefone: ${tel}`);
+    linhas.push(`E-mail: ${email}`);
+    linhas.push(`Endereço: ${endereco}`);
+    linhas.push(`Bairro: ${bairro}`);
+
+    const url = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(linhas.join('\n'));
+    window.open(url, '_blank');
+
+    checkoutForm.style.display = 'none';
+    checkoutDone.hidden = false;
+  });
+}
+
+renderCart();
+
+/* ---------- Barra de benefícios rotativa (1 a cada 3s) ---------- */
+(() => {
+  const items = [...document.querySelectorAll('.benefits__item')];
+  if (items.length < 2) return;
+  let i = 0;
+  setInterval(() => {
+    items[i].classList.remove('is-active');
+    i = (i + 1) % items.length;
+    items[i].classList.add('is-active');
+  }, 3000);
+})();
