@@ -12,7 +12,7 @@ const PRODUCTS = {
   oculos: [
     {
       id: 'st-marseille',
-      name: 'Óculos de Sol ST Marseille', vendor: 'Bellagio',
+      name: 'Óculos de Sol Marseille', vendor: 'Bellagio',
       price: 89.90, old: 189.90, rating: 4.7, badge: 'Últimas unidades',
       colors: [
         { name: 'Azul',     hex: '#2f6bff', front: 'assets/produto/st-marseille-01.webp',
@@ -61,7 +61,7 @@ const PRODUCTS = {
     },
     {
       id: 'st-lyon',
-      name: 'Óculos de Sol ST Lyon', vendor: 'Bellagio',
+      name: 'Óculos de Sol Lyon', vendor: 'Bellagio',
       price: 89.90, old: 299.99, badge: 'Últimas unidades',
       soldOut: true,   // esgotado — desativa a compra no card e na página
       colors: [
