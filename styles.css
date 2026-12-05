@@ -370,6 +370,13 @@ ul{list-style:none}
 .search-bar__inner input{flex:1;border:none;font-size:18px;font-family:inherit;padding:8px 0}
 .search-bar__inner input:focus{outline:none}
 .search-bar__close{font-size:26px;line-height:1}
+.search-bar__results{max-width:var(--maxw);margin:0 auto;padding:0 24px 14px}
+.search-bar__result{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);color:var(--black);text-decoration:none}
+.search-bar__result:hover{color:var(--brand)}
+.search-bar__result img{width:46px;height:46px;object-fit:cover;background:var(--tint);flex-shrink:0}
+.search-bar__result-name{font-size:14px;font-weight:600}
+.search-bar__result-price{font-size:13px;color:var(--gray)}
+.search-bar__empty{padding:14px 0;color:var(--gray);font-size:14px}
 
 /* ===== Modal (checkout) ===== */
 .modal{position:fixed;inset:0;z-index:120;visibility:hidden;display:flex;align-items:center;justify-content:center;padding:20px}

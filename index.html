@@ -175,6 +175,7 @@
       <input type="search" placeholder="O que você procura?" aria-label="Buscar" />
       <button class="search-bar__close" id="searchClose" aria-label="Fechar">&times;</button>
     </div>
+    <div class="search-bar__results" id="searchResults" hidden></div>
   </div>
 
   <!-- ===== Checkout (pop-up) ===== -->
@@ -195,6 +196,7 @@
       <div class="checkout__total">
         <div class="checkout__row"><span>Subtotal</span><span id="checkoutSubtotal">R$ 0,00</span></div>
         <div class="checkout__row checkout__row--discount" id="checkoutDiscountRow" hidden><span>Cupom</span><span id="checkoutDiscount">- R$ 0,00</span></div>
+        <div class="checkout__row"><span>Frete</span><span id="checkoutFreight">A combinar</span></div>
         <div class="checkout__row checkout__row--total"><span>Total a pagar</span><strong id="checkoutTotal">R$ 0,00</strong></div>
       </div>
 

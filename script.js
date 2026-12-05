@@ -114,6 +114,7 @@ function productCard(p) {
   const old = p.old ? `<span class="card__old">${BRL(p.old)}</span>` : '';
   const installment = (p.price / 2);
   const link = p.id ? 'produto.html?modelo=' + p.id : 'produto.html';   // página própria de cada modelo
+  let colorIdx = 0;   // cor mostrada no card; sincroniza com os pontos de cor e vai para o carrinho
 
   // Mídia: com cores, mostra a FRENTE do óculos e deixa trocar a cor;
   // sem cores, mantém o placeholder azul.
@@ -148,8 +149,15 @@ function productCard(p) {
 
   el.querySelector('.card__btn').addEventListener('click', () => {
     if (p.soldOut) return;
-    if (p.badge) addToCart(p, el.querySelector('.card__img')?.src || null);
-    else window.location.href = link;
+    if (p.badge) {
+      // Inclui a cor escolhida no card no nome (igual à página de produto), para ir na mensagem.
+      const nome = (p.colors && p.colors.length > 1)
+        ? `${p.name} — Lente ${p.colors[colorIdx].name}`
+        : p.name;
+      addToCart({ name: nome, price: p.price }, el.querySelector('.card__img')?.src || null);
+    } else {
+      window.location.href = link;
+    }
   });
 
   // Troca a cor da FRENTE do óculos ao passar (desktop) ou arrastar (mobile)
@@ -157,12 +165,11 @@ function productCard(p) {
     const media = el.querySelector('.card__media');
     const img = el.querySelector('.card__img');
     const dots = [...el.querySelectorAll('.card__dots span')];
-    let idx = 0;
 
     const show = (i) => {
       i = Math.max(0, Math.min(p.colors.length - 1, i));
-      if (i === idx) return;
-      idx = i;
+      if (i === colorIdx) return;
+      colorIdx = i;
       const c = p.colors[i];
       img.src = c.front;
       img.alt = `${p.name} — frente, lente ${c.name}`;
@@ -203,10 +210,12 @@ function productCard(p) {
   return el;
 }
 
-/* ---------- Renderiza todas as grades ---------- */
+/* ---------- Renderiza as grades ----------
+   Na página de produto é o produto.js que monta o "você também pode gostar" (filtrado). */
+const isProductPage = !!document.querySelector('.product-page');
 Object.entries(PRODUCTS).forEach(([key, list]) => {
   const grid = document.getElementById('grid-' + key);
-  if (grid) list.forEach((p) => grid.appendChild(productCard(p)));
+  if (grid && !isProductPage) list.forEach((p) => grid.appendChild(productCard(p)));
 });
 
 /* ---------- Carrinho (persistido no navegador) ---------- */
@@ -289,6 +298,36 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------- Busca ---------- */
 const searchBar = document.getElementById('searchBar');
+const searchInput = searchBar.querySelector('input');
+const searchResults = document.getElementById('searchResults');
+const allProducts = Object.values(PRODUCTS).flat();   // todos os produtos, de todas as categorias
+
+// Filtra pelo nome e lista os resultados como links para a página de cada produto.
+function renderSearchResults() {
+  const q = searchInput.value.trim().toLowerCase();
+  if (!q) { searchResults.hidden = true; searchResults.innerHTML = ''; return; }
+
+  const hits = allProducts.filter((p) => p.name.toLowerCase().includes(q));
+  if (!hits.length) {
+    searchResults.innerHTML = '';
+    const empty = document.createElement('p');
+    empty.className = 'search-bar__empty';
+    empty.textContent = `Nenhum resultado para "${searchInput.value.trim()}".`;   // textContent evita injeção
+    searchResults.appendChild(empty);
+  } else {
+    searchResults.innerHTML = hits.map((p) => {
+      const link = p.id ? 'produto.html?modelo=' + p.id : 'produto.html';
+      const img = (p.colors && p.colors[0] && p.colors[0].front) || '';
+      const media = img ? `<img src="${img}" alt="">` : '';
+      const tag = p.soldOut ? ' (esgotado)' : '';
+      return `<a class="search-bar__result" href="${link}">${media}<span>` +
+             `<span class="search-bar__result-name">${p.name}${tag}</span> ` +
+             `<span class="search-bar__result-price">${BRL(p.price)}</span></span></a>`;
+    }).join('');
+  }
+  searchResults.hidden = false;
+}
+
 function closeSearch() {
   searchBar.classList.remove('open');
   searchBar.setAttribute('aria-hidden', 'true');
@@ -296,8 +335,9 @@ function closeSearch() {
 document.getElementById('searchBtn').addEventListener('click', () => {
   searchBar.classList.add('open');
   searchBar.setAttribute('aria-hidden', 'false');
-  searchBar.querySelector('input').focus();
+  searchInput.focus();
 });
+searchInput.addEventListener('input', renderSearchResults);
 document.getElementById('searchClose').addEventListener('click', closeSearch);
 
 /* ---------- Checkout (pop-up) ---------- */
@@ -319,6 +359,7 @@ if (checkoutModal) {
   const coDiscountRow = document.getElementById('checkoutDiscountRow');
   const coDiscount = document.getElementById('checkoutDiscount');
   const coTotal = document.getElementById('checkoutTotal');
+  const coFreight = document.getElementById('checkoutFreight');
   const couponInput = document.getElementById('couponInput');
   const couponMsg = document.getElementById('couponMsg');
   const checkoutForm = document.getElementById('checkoutForm');
@@ -343,6 +384,7 @@ if (checkoutModal) {
     coSubtotal.textContent = BRL(sub);
     coDiscountRow.style.display = cupomAplicado ? '' : 'none';   // .checkout__row tem display:flex → [hidden] não funciona
     coDiscount.textContent = '- ' + BRL(desc);
+    coFreight.textContent = cart.reduce((s, i) => s + i.qty, 0) >= 2 ? 'Grátis' : 'A combinar';
     coTotal.textContent = BRL(Math.max(0, sub - desc));
   }
 
@@ -364,6 +406,7 @@ if (checkoutModal) {
     document.body.style.overflow = '';
   }
   window.closeCheckout = closeCheckout;
+  window.openCheckout = openCheckout;   // usado pelo "Comprar agora" da página de produto
 
   document.getElementById('checkoutBtn').addEventListener('click', () => {
     if (!cart.length) return;
@@ -374,16 +417,24 @@ if (checkoutModal) {
     b.addEventListener('click', closeCheckout)
   );
 
-  document.getElementById('couponBtn').addEventListener('click', () => {
-    const code = couponInput.value.trim().toUpperCase();
+  // Valida e aplica o código; devolve true se for válido. Partilhada pelo botão e pelo submit.
+  function aplicarCupom(code) {
+    code = (code || '').trim().toUpperCase();
     if (CUPOM.codigos.includes(code)) {
       cupomAplicado = true;
       cupomCodigo = code;
+      return true;
+    }
+    cupomAplicado = false;
+    cupomCodigo = '';
+    return false;
+  }
+
+  document.getElementById('couponBtn').addEventListener('click', () => {
+    if (aplicarCupom(couponInput.value)) {
       couponMsg.textContent = 'Cupom aplicado: -' + BRL(CUPOM.desconto);
       couponMsg.className = 'checkout__coupon-msg is-ok';
     } else {
-      cupomAplicado = false;
-      cupomCodigo = '';
       couponMsg.textContent = 'Cupom inválido.';
       couponMsg.className = 'checkout__coupon-msg is-err';
     }
@@ -399,9 +450,14 @@ if (checkoutModal) {
     const email = document.getElementById('coEmail').value.trim();
     const tel = document.getElementById('coTel').value.trim();
 
+    // Se o cliente escreveu o cupom mas não clicou "Aplicar", aproveita-o aqui para não o perder na mensagem.
+    if (!cupomAplicado && couponInput.value.trim()) aplicarCupom(couponInput.value);
+
     const sub = subtotal();
     const desc = cupomAplicado ? Math.min(CUPOM.desconto, sub) : 0;
     const total = Math.max(0, sub - desc);
+    const qtdTotal = cart.reduce((s, i) => s + i.qty, 0);
+    const frete = qtdTotal >= 2 ? 'Grátis (2+ unidades)' : 'A combinar';   // sem valor inventado para 1 unidade
 
     const linhas = ['*NOVO PEDIDO — BELLAGIO*', '', '*Itens:*'];
     cart.forEach((i) => linhas.push(`• ${i.qty}x ${i.name} — ${BRL(i.qty * i.price)}`));
@@ -409,6 +465,7 @@ if (checkoutModal) {
     linhas.push(`*Subtotal:* ${BRL(sub)}`);
     if (cupomAplicado) linhas.push(`*Cupom:* ${cupomCodigo} (-${BRL(desc)})`);
     linhas.push(`*Total a pagar:* ${BRL(total)}`);
+    linhas.push(`*Frete:* ${frete}`);
     linhas.push('', '*Dados do cliente:*');
     linhas.push(`Nome: ${nome}`);
     linhas.push(`Telefone: ${tel}`);

@@ -146,7 +146,13 @@ function addCurrent() {
   for (let i = 0; i < qty; i++) addToCart({ name, price: PRODUCT.price }, img);
 }
 document.getElementById('addBtn').addEventListener('click', addCurrent);
-document.getElementById('buyBtn').addEventListener('click', addCurrent);
+
+// "Comprar agora": adiciona e salta direto para a finalização, sem parar na gaveta.
+document.getElementById('buyBtn').addEventListener('click', () => {
+  addCurrent();
+  closeDrawer('cartDrawer');
+  if (window.openCheckout) window.openCheckout();
+});
 
 /* ---------- Esgotado ---------- */
 if (PRODUCT.soldOut) {
@@ -161,3 +167,16 @@ buildSwatches();
 buildThumbs();
 setPhoto(1);
 renderSpecs();
+
+/* ---------- "Você também pode gostar" (exclui o produto atual e os esgotados) ---------- */
+(function renderRelated() {
+  const grid = document.getElementById('grid-oculos');
+  if (!grid) return;
+  const related = PRODUCTS.oculos.filter((p) => p.id !== PRODUCT.id && !p.soldOut);
+  if (!related.length) {
+    const section = grid.closest('.section');
+    if (section) section.style.display = 'none';   // sem alternativas em stock → esconde a secção vazia
+    return;
+  }
+  related.forEach((p) => grid.appendChild(productCard(p)));
+})();
