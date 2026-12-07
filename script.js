@@ -346,6 +346,7 @@ const CUPOM = {
   codigos: [
     'VILELA10', 'THIAGO10', 'DGK10', 'BICALHO10', 'BONFIOLI10', 'BELA10', 'VICTOR10',
     'PORFIRIO10', 'MAR10', 'JHONATAN10', 'KIM10', 'SAMUEL10', 'MARCELA10', 'PEDRO10',
+    'PAULINHA10', 'SORIANI10', 'FABI10', 'RIO10',
   ],
 };
 let cupomAplicado = false;
