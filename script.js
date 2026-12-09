@@ -11,6 +11,22 @@
 const PRODUCTS = {
   oculos: [
     {
+      /* Combo casal — bundle de 2 óculos por preço único.
+         Não tem cores próprias: usa as cores do primeiro modelo (comboSource).
+         As 2 cores são escolhidas na página do produto. */
+      id: 'combo-casal',
+      name: 'Combo Casal — 2 Óculos de Sol', vendor: 'Bellagio',
+      combo: true, comboQty: 2,
+      price: 150.00,
+      badge: 'Combo casal',
+      description: 'Dois óculos de sol por um preço único. Você escolhe a cor da lente de cada um — iguais ou diferentes. Cada óculos acompanha case e flanela de microfibra.',
+      box: [
+        '2 óculos de sol (cor da lente à sua escolha)',
+        '2 cases em couro sintético personalizadas, com acabamento em relevo e logo da marca',
+        '2 flanelas de microfibra para limpeza',
+      ],
+    },
+    {
       id: 'st-marseille',
       name: 'Óculos de Sol Marseille', vendor: 'Bellagio',
       price: 89.90, old: 189.90, rating: 4.7, badge: 'Últimas unidades',
@@ -93,6 +109,13 @@ function findProduct(id) {
   return null;
 }
 
+/* Modelo-base de um combo: o primeiro modelo (não-combo) com várias cores.
+   É dele que saem as cores, specs e fotos usadas pelo combo. */
+function comboSource() {
+  const models = PRODUCTS.oculos.filter((p) => !p.combo && p.colors && p.colors.length);
+  return models.find((p) => p.colors.length > 1) || models[0] || null;
+}
+
 /* ---------- Helpers ---------- */
 const BRL = (n) => 'R$ ' + n.toFixed(2).replace('.', ',');
 const stars = (r) => {
@@ -111,15 +134,29 @@ function productCard(p) {
   const badge = p.soldOut
     ? `<span class="card__badge card__badge--sold">Esgotado</span>`
     : (p.badge ? `<span class="card__badge">${p.badge}</span>` : '');
-  const old = p.old ? `<span class="card__old">${BRL(p.old)}</span>` : '';
+  // Combo: o "de" é 2× o preço atual do modelo-base (o que custaria comprando separado hoje).
+  const oldPrice = p.combo && comboSource() ? comboSource().price * (p.comboQty || 2) : p.old;
+  const old = oldPrice ? `<span class="card__old">${BRL(oldPrice)}</span>` : '';
   const installment = (p.price / 2);
   const link = p.id ? 'produto.html?modelo=' + p.id : 'produto.html';   // página própria de cada modelo
   let colorIdx = 0;   // cor mostrada no card; sincroniza com os pontos de cor e vai para o carrinho
 
-  // Mídia: com cores, mostra a FRENTE do óculos e deixa trocar a cor;
+  // Mídia: combo mostra 2 óculos numa foto; com cores, mostra a FRENTE e deixa trocar a cor;
   // sem cores, mantém o placeholder azul.
   let media;
-  if (p.colors && p.colors.length) {
+  if (p.combo && comboSource()) {
+    const cs = comboSource();
+    const a = cs.colors[0];
+    const b = cs.colors[1] || cs.colors[0];   // 2ª cor só para ilustrar — a escolha real é na página
+    media = `
+      <a class="card__media" href="${link}" aria-label="${p.name}">
+        ${badge}
+        <div class="card__combo">
+          <img src="${a.front}" alt="${p.name} — óculos 1" loading="lazy">
+          <img src="${b.front}" alt="${p.name} — óculos 2" loading="lazy">
+        </div>
+      </a>`;
+  } else if (p.colors && p.colors.length) {
     const dots = p.colors
       .map((c, i) => `<span class="${i === 0 ? 'on' : ''}" style="--sw:${c.hex}" title="Lente ${c.name}"></span>`)
       .join('');
@@ -144,11 +181,12 @@ function productCard(p) {
     <span class="card__pricelabel">Preço promocional</span>
     <div class="card__prices">${old}<span class="card__price">${BRL(p.price)}</span></div>
     <div class="card__installments">2x ${BRL(installment)} sem juros</div>
-    <button class="btn btn--dark card__btn"${p.soldOut ? ' disabled' : ''}>${p.soldOut ? 'Esgotado' : (p.badge ? 'Adicionar ao carrinho' : 'Escolher opções')}</button>
+    <button class="btn btn--dark card__btn"${p.soldOut ? ' disabled' : ''}>${p.soldOut ? 'Esgotado' : (p.combo ? 'Montar combo' : (p.badge ? 'Adicionar ao carrinho' : 'Escolher opções'))}</button>
   `;
 
   el.querySelector('.card__btn').addEventListener('click', () => {
     if (p.soldOut) return;
+    if (p.combo) { window.location.href = link; return; }   // escolhe as 2 cores na página
     if (p.badge) {
       // Inclui a cor escolhida no card no nome (igual à página de produto), para ir na mensagem.
       const nome = (p.colors && p.colors.length > 1)
@@ -230,7 +268,7 @@ const cartTotalEl = document.getElementById('cartTotal');
 function addToCart(p, img) {
   const found = cart.find((i) => i.name === p.name);
   if (found) found.qty += 1;
-  else cart.push({ name: p.name, price: p.price, qty: 1, img: img || null });
+  else cart.push({ name: p.name, price: p.price, qty: 1, units: p.units || 1, img: img || null });
   saveCart();
   renderCart();
   openDrawer('cartDrawer');
@@ -317,7 +355,9 @@ function renderSearchResults() {
   } else {
     searchResults.innerHTML = hits.map((p) => {
       const link = p.id ? 'produto.html?modelo=' + p.id : 'produto.html';
-      const img = (p.colors && p.colors[0] && p.colors[0].front) || '';
+      const img = (p.colors && p.colors[0] && p.colors[0].front)
+        || (p.combo && comboSource() && comboSource().colors[0].front)
+        || '';
       const media = img ? `<img src="${img}" alt="">` : '';
       const tag = p.soldOut ? ' (esgotado)' : '';
       return `<a class="search-bar__result" href="${link}">${media}<span>` +
@@ -385,7 +425,7 @@ if (checkoutModal) {
     coSubtotal.textContent = BRL(sub);
     coDiscountRow.style.display = cupomAplicado ? '' : 'none';   // .checkout__row tem display:flex → [hidden] não funciona
     coDiscount.textContent = '- ' + BRL(desc);
-    coFreight.textContent = cart.reduce((s, i) => s + i.qty, 0) >= 2 ? 'Grátis' : 'A combinar';
+    coFreight.textContent = cart.reduce((s, i) => s + i.qty * (i.units || 1), 0) >= 2 ? 'Grátis' : 'A combinar';
     coTotal.textContent = BRL(Math.max(0, sub - desc));
   }
 
@@ -457,7 +497,7 @@ if (checkoutModal) {
     const sub = subtotal();
     const desc = cupomAplicado ? Math.min(CUPOM.desconto, sub) : 0;
     const total = Math.max(0, sub - desc);
-    const qtdTotal = cart.reduce((s, i) => s + i.qty, 0);
+    const qtdTotal = cart.reduce((s, i) => s + i.qty * (i.units || 1), 0);
     const frete = qtdTotal >= 2 ? 'Grátis (2+ unidades)' : 'A combinar';   // sem valor inventado para 1 unidade
 
     const linhas = ['*NOVO PEDIDO — BELLAGIO*', '', '*Itens:*'];
