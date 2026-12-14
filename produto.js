@@ -45,8 +45,8 @@ if (PRODUCT.rating) {
 /* ---------- Preço ---------- */
 (function renderPrice() {
   const now = PRODUCT.price;
-  // Combo: "de" = 2× o preço atual do modelo-base (o que custaria separado hoje).
-  const old = IS_COMBO ? SRC.price * COMBO_QTY : PRODUCT.old;
+  // Preço "de": old explícito do produto; no combo sem old, cai para 2× o preço do modelo-base.
+  const old = PRODUCT.old || (IS_COMBO ? SRC.price * COMBO_QTY : undefined);
   document.getElementById('pNow').textContent = BRL(now);
   const oldEl = document.getElementById('pOld');
   const badgeEl = document.getElementById('pBadge');

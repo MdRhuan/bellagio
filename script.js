@@ -17,8 +17,9 @@ const PRODUCTS = {
       id: 'combo-casal',
       name: 'Combo Casal — 2 Óculos de Sol', vendor: 'Bellagio',
       combo: true, comboQty: 2,
-      price: 150.00,
-      badge: 'Combo casal',
+      price: 119.90,
+      old: 150.00,              // preço "de" (âncora fixa definida pela loja)
+      badge: 'Frete grátis',
       description: 'Dois óculos de sol por um preço único. Você escolhe a cor da lente de cada um — iguais ou diferentes. Cada óculos acompanha case e flanela de microfibra.',
       box: [
         '2 óculos de sol (cor da lente à sua escolha)',
@@ -29,7 +30,7 @@ const PRODUCTS = {
     {
       id: 'st-marseille',
       name: 'Óculos de Sol Marseille', vendor: 'Bellagio',
-      price: 89.90, old: 189.90, rating: 4.7, badge: 'Últimas unidades',
+      price: 65.90, old: 89.90, rating: 4.7, badge: 'Últimas unidades',
       colors: [
         { name: 'Azul',     hex: '#2f6bff', front: 'assets/produto/st-marseille-01.webp',
           photos: ['assets/produto/st-marseille-01.webp','assets/produto/st-marseille-09.webp','assets/produto/st-marseille-10.webp','assets/produto/st-marseille-11.webp'] },
@@ -134,8 +135,8 @@ function productCard(p) {
   const badge = p.soldOut
     ? `<span class="card__badge card__badge--sold">Esgotado</span>`
     : (p.badge ? `<span class="card__badge">${p.badge}</span>` : '');
-  // Combo: o "de" é 2× o preço atual do modelo-base (o que custaria comprando separado hoje).
-  const oldPrice = p.combo && comboSource() ? comboSource().price * (p.comboQty || 2) : p.old;
+  // Preço "de": usa o old explícito do produto; no combo sem old, cai para 2× o preço do modelo-base.
+  const oldPrice = p.old || (p.combo && comboSource() ? comboSource().price * (p.comboQty || 2) : undefined);
   const old = oldPrice ? `<span class="card__old">${BRL(oldPrice)}</span>` : '';
   const installment = (p.price / 2);
   const link = p.id ? 'produto.html?modelo=' + p.id : 'produto.html';   // página própria de cada modelo
