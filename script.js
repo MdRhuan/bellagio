@@ -30,7 +30,7 @@ const PRODUCTS = {
     {
       id: 'st-marseille',
       name: 'Óculos de Sol Marseille', vendor: 'Bellagio',
-      price: 65.90, old: 89.90, rating: 4.7, badge: 'Últimas unidades',
+      price: 89.90, old: 299.99, rating: 4.7, badge: 'Últimas unidades',
       colors: [
         { name: 'Azul',     hex: '#2f6bff', front: 'assets/produto/st-marseille-01.webp',
           photos: ['assets/produto/st-marseille-01.webp','assets/produto/st-marseille-09.webp','assets/produto/st-marseille-10.webp','assets/produto/st-marseille-11.webp'] },
