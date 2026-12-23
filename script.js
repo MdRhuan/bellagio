@@ -30,7 +30,7 @@ const PRODUCTS = {
     {
       id: 'st-marseille',
       name: 'Óculos de Sol Marseille', vendor: 'Bellagio',
-      price: 89.90, old: 299.99, rating: 4.7, badge: 'Últimas unidades',
+      price: 75.90, old: 299.99, rating: 4.7, badge: 'Últimas unidades',
       colors: [
         { name: 'Azul',     hex: '#2f6bff', front: 'assets/produto/st-marseille-01.webp',
           photos: ['assets/produto/st-marseille-01.webp','assets/produto/st-marseille-09.webp','assets/produto/st-marseille-10.webp','assets/produto/st-marseille-11.webp'] },
@@ -57,7 +57,7 @@ const PRODUCTS = {
     {
       id: 'mistral',
       name: 'Óculos de Sol Mistral', vendor: 'Bellagio',
-      price: 89.90, old: 299.99, rating: 5.0, badge: 'Últimas unidades',
+      price: 75.90, old: 299.99, rating: 5.0, badge: 'Últimas unidades',
       soldOut: true,   // esgotado — desativa a compra no card e na página
       // Variante da página: armação leopardo + lente azul (preto a chegar).
       colors: [
@@ -79,7 +79,7 @@ const PRODUCTS = {
     {
       id: 'st-lyon',
       name: 'Óculos de Sol Lyon', vendor: 'Bellagio',
-      price: 89.90, old: 299.99, badge: 'Últimas unidades',
+      price: 75.90, old: 299.99, badge: 'Últimas unidades',
       soldOut: true,   // esgotado — desativa a compra no card e na página
       colors: [
         { name: 'Verde Escura', hex: '#234d36', front: 'assets/produto/st-lyon-01.webp' },
@@ -387,7 +387,7 @@ const CUPOM = {
   codigos: [
     'VILELA10', 'THIAGO10', 'DGK10', 'BICALHO10', 'BONFIOLI10', 'BELA10', 'VICTOR10',
     'PORFIRIO10', 'MAR10', 'JHONATAN10', 'KIM10', 'SAMUEL10', 'MARCELA10', 'PEDRO10',
-    'PAULINHA10', 'SORIANI10', 'FABI10', 'RIO10', 'PAULISTA10',
+    'PAULINHA10', 'SORIANI10', 'FABI10', 'RIO10', 'PAULISTA10', 'MOTA10',
   ],
 };
 let cupomAplicado = false;
