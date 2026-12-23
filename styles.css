@@ -307,7 +307,7 @@ ul{list-style:none}
 .footer{background:var(--pure-black);color:#cfcfcf;padding:56px 24px 24px}
 .footer__cols{
   max-width:var(--maxw);margin:0 auto;
-  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;
+  display:grid;grid-template-columns:1.5fr 1fr;gap:32px;
 }
 .footer__logo{color:var(--brand);font-size:20px;font-weight:800;letter-spacing:.14em;margin-bottom:12px}
 .footer__text{font-size:12px;line-height:1.7;max-width:320px}
@@ -321,11 +321,8 @@ ul{list-style:none}
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
   font-size:11px;color:#8c8c8c;
 }
-.payments{display:flex;gap:7px}
-.pay{
-  background:#fff;color:#1c1c1c;font-size:9px;font-weight:700;
-  padding:4px 7px;border-radius:3px;letter-spacing:.03em;
-}
+.payments{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pay{height:28px;width:auto;display:block}
 
 /* ===== Drawers (menu + carrinho) ===== */
 .drawer{position:fixed;inset:0;z-index:100;visibility:hidden}
@@ -594,4 +591,30 @@ ul{list-style:none}
   .gallery__thumbs{grid-template-columns:repeat(4,1fr)}
   .product-info__title{font-size:22px}
   .price__now{font-size:24px}
+}
+
+/* ===== Botão flutuante de suporte (WhatsApp) ===== */
+.wa-float{
+  position:fixed;
+  right:20px;
+  bottom:20px;
+  z-index:80;                 /* acima do conteúdo, abaixo do carrinho (100) e checkout (120) */
+  width:56px;
+  height:56px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#25d366;         /* verde do WhatsApp */
+  color:#fff;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.wa-float:hover{
+  transform:scale(1.07);
+  box-shadow:0 8px 22px rgba(0,0,0,.28);
+}
+.wa-float svg{display:block}
+@media(max-width:480px){
+  .wa-float{right:16px;bottom:16px;width:52px;height:52px}
 }

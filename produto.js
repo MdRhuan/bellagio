@@ -61,9 +61,8 @@ if (PRODUCT.rating) {
   document.getElementById('pInstallments').textContent = '2x de ' + BRL(now / 2) + ' sem juros';
 })();
 
-/* ---------- Descrição + caixa (iguais nos dois modos) ---------- */
+/* ---------- Descrição (igual nos dois modos) ---------- */
 document.getElementById('pDescription').textContent = PRODUCT.description || '';
-document.getElementById('pBox').innerHTML = (PRODUCT.box || []).map((x) => `<li>${x}</li>`).join('');
 
 /* ---------- Quantidade (nº de unidades no modo normal; nº de combos no combo) ---------- */
 const qtyInput = document.getElementById('qtyInput');
